@@ -4,7 +4,13 @@
 
 [官网与演示](https://chiparch.com.cn/rtl-arena.html) · [完整体验包](https://github.com/ChipArch2026/RTL-Arena/releases/download/v1.1.0/RTL-Arena-1.1.0.zip) · [免安装网页版](https://github.com/ChipArch2026/RTL-Arena/releases/download/v1.1.0/RTL-Arena-1.1.0-Web.zip) · [VS Code 插件](https://github.com/ChipArch2026/RTL-Arena/releases/download/v1.1.0/rtl-arena-compare-1.1.0.vsix) · [校验值](https://github.com/ChipArch2026/RTL-Arena/releases/download/v1.1.0/SHA256SUMS.txt)
 
-[![8 选 1、每路 32 位的选择器演示](docs/rtl-arena.webp)](https://github.com/ChipArch2026/RTL-Arena/releases/download/v1.1.0/RTL-Arena-1.1.0-demo.mp4)
+## [一行 RTL 和八个 case 分支，谁更省面积？](docs/rtl-arena-article.md)
+
+同一个 8 选 1 选择器，在 5 fF 负载下，case 版映射面积小了 43.6%，组合延迟估计只差 5 ps。把负载调到 20 fF，面积优势还剩多少？
+
+[![播放 RTL Arena 一分钟演示](docs/rtl-arena.webp)](https://chiparch.com.cn/rtl-arena-article.html#video)
+
+[观看演示](https://chiparch.com.cn/rtl-arena-article.html#video) · [阅读完整图文](docs/rtl-arena-article.md) · [下载视频](https://github.com/ChipArch2026/RTL-Arena/releases/download/v1.1.0/RTL-Arena-1.1.0-demo.mp4)
 
 ## 先跑一遍示例
 
