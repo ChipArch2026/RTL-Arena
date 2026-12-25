@@ -10,7 +10,7 @@
 
 [![播放 RTL Arena 一分钟演示](docs/rtl-arena.webp)](https://chiparch.com.cn/rtl-arena-article.html#video)
 
-[观看演示](https://chiparch.com.cn/rtl-arena-article.html#video) · [阅读完整图文](docs/rtl-arena-article.md) · [下载视频](https://github.com/ChipArch2026/RTL-Arena/releases/download/v1.1.0/RTL-Arena-1.1.0-demo.mp4)
+[观看演示](https://chiparch.com.cn/rtl-arena-article.html#video) · [阅读完整图文](docs/rtl-arena-article.md) · [微信原文](https://mp.weixin.qq.com/s/S_Go2JZe3Taax6i8gNCMLQ) · [下载视频](https://github.com/ChipArch2026/RTL-Arena/releases/download/v1.1.0/RTL-Arena-1.1.0-demo.mp4)
 
 ## 先跑一遍示例
 

@@ -1,5 +1,7 @@
 # 芯构第八款工具 RTL Arena，一行 RTL 和八个 case 分支，谁更省面积？
 
+[微信原文](https://mp.weixin.qq.com/s/S_Go2JZe3Taax6i8gNCMLQ) · [观看一分钟演示](https://chiparch.com.cn/rtl-arena-article.html#video)
+
 如果你在评审里看见下面这行代码，会建议同事把它展开成八个 case 分支吗？
 
 ```verilog
