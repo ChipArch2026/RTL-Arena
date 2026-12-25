@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>RTL Arena · 两版 RTL 对比</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132d42;background:#f2f6f8;font:14px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;--green:#006f60;--blue:#3559ad;--amber:#a04714;--line:#dbe5eb;--mono:Consolas,monospace}
+main,header div{max-width:1210px;margin:auto;padding:0 28px}header{background:#102a40;color:#d6e5ec}header div,.row,.badges,.twins,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header div,.row{justify-content:space-between}header div{min-height:61px;padding-block:11px}header b{font:bold 17px Arial;letter-spacing:1.5px;color:white}header b:before{content:'///';color:#68e4c6;margin-right:10px;font-style:italic}header span{font-size:13px}
+button{padding:8px 14px;font:inherit;font-weight:600;font-size:13px;background:white;border:1px solid #c5d4df;border-radius:7px;color:#16374d;cursor:pointer}button:hover,summary:hover{color:var(--green);border-color:var(--green)}button.primary{background:var(--green);color:white;border-color:var(--green)}
+h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.4px}h2{font-size:18px}h3{font-size:15px}p,small,.muted{color:#546d7e}small{font-size:12px}
+.top{padding:24px 0 16px}.twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+section,details,.banner{background:white;border:1px solid var(--line);border-radius:12px;padding:18px 21px;min-width:0;margin-bottom:14px}
+.banner{background:#ddf5ed;border-color:#c2e9db;color:#00564c}.banner.warn{background:#fff2dc;color:#8d3b0e;border-color:#f7dbb7}.banner p{color:inherit;line-height:1.75;margin-top:4px}
+.file{display:flex;gap:14px;align-items:center;overflow-wrap:anywhere}.tag{display:inline-block;background:#e9efff;color:var(--blue);border-radius:9px;font:700 19px/41px var(--mono);width:41px;min-width:41px;text-align:center}.second{background:#ddf5ed;color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.metric .delta{font:bold 28px/1.5 var(--mono);margin:6px 0 4px;color:var(--green)}.delta.plus{color:var(--amber)}.delta.plain{color:#264964}
+.bar{display:grid;grid-template-columns:15px 1fr 83px;align-items:center;gap:7px;margin-top:9px;font:bold 14px var(--mono);color:var(--blue)}
+.bar.b{color:var(--green)}.rail{background:#edf2f6;border-radius:3px;overflow:hidden;height:12px}.rail i{display:block;background:currentColor;height:100%}.bar span:last-child{text-align:right}
+.pill{background:#eef3f6;padding:4px 9px;border-radius:5px;color:#465e70;font-size:13px}
+.badges{margin:10px 0}.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:12px 0}.chain b{border-radius:5px;background:#edf3f9;padding:4px 7px;font:13px var(--mono);color:#27485e}
+pre{margin:10px 0;max-height:330px;overflow:auto;background:#102a40;color:#edf8ff;font:13px/1.65 var(--mono);border-radius:7px;padding:14px}summary{cursor:pointer;font-weight:600}details>div{margin-top:12px}details details{padding:10px 12px;margin:12px 0 0}
+table{border-collapse:collapse;width:100%;font:14px var(--mono);text-align:right}th,td{padding:8px 10px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font:600 13px "Microsoft YaHei",sans-serif;background:#f1f5f8}
+.scroll{overflow:auto}.wrap{overflow-wrap:anywhere}.paths p{font:14px/1.7 var(--mono);margin-top:8px}.paths h2{margin-bottom:5px}footer{font-size:13px;color:#546d7e;padding:4px 0 32px}#message{font-size:13px;margin-bottom:10px}
+@media(max-width:840px){main,header div{padding-inline:14px}.twins,.cards{grid-template-columns:1fr;gap:0}.cards .metric{display:grid;grid-template-columns:1fr 1.3fr;column-gap:12px}.metric .bar{grid-column:2}.metric .bar.a{grid-row:1}.metric .bar.b{grid-row:2}.metric h3,.metric .delta{grid-column:1}.metric .delta{font-size:22px}.metric small{grid-column:1/-1}section,details,.banner{padding:15px}h1{font-size:23px}.file h2{font-size:16px}}@media print{.actions,button{display:none}section,.banner{break-inside:avoid}body{background:white}}
+</style></head><body>
+<header><div><b>RTL ARENA</b><span>VS Code　/　A 与 B　·　本机分析</span></div></header>
+<main>
+<div class="row top"><div><h1>两版 RTL 对比</h1><p id="meta"></p></div><div class="actions"><button id="json">导出结果 JSON</button><button id="html" class="primary">保存离线报告</button></div></div>
+<div id="message"></div>
+<div class="twins" id="versions"></div>
+<div id="summary" class="banner"></div>
+<div class="cards" id="cards"></div>
+<section><h2>本次比较条件</h2><div class="badges" id="settings"></div>
+<p id="limits"></p><p>单元面积取映射后 Liberty 面积总和，含 ABC 在此流程中插入的缓冲和尺寸调整。延迟取 ABC stime 的最慢组合路径估算，未含布局布线寄生。不可据此推导芯片最高频率或签核裕量。</p></section>
+<div class="twins paths" id="paths"></div>
+<details id="sat"><summary>功能检查与端口定义</summary><div id="proof"></div></details>
+<details><summary>对照标准单元用量</summary><div id="hist" class="scroll"></div></details>
+<details><summary>映射网表、综合日志与复核依据</summary><div id="logs" class="wrap"></div></details>
+<footer>本页是点击对比时的编辑器快照。修改 RTL 或约束后请在 VS Code 重新运行。导出的报告含映射网表和工具日志，分享前请确认项目允许。</footer>
+</main>
+<script id="result" type="application/json">/*RESULT*/</script>
+<script>
+'use strict';
+const r=JSON.parse(document.getElementById('result').textContent),$=x=>document.getElementById(x),ab=[r.a,r.b];
+const E=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el};
+const save=(name,body,type='text/plain')=>{const a=E('a');a.download=name;a.href=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+const action=(label,name,body)=>{const b=E('button',label);b.onclick=()=>save(name,body);return b};
+const state=s=>({pass:'通过',fail:'发现反例',skipped:'未执行',unknown:'无法证明'})[s];
+const display=(v,d)=>v==null?'未测':v.toFixed(d);
+const delta=(a,b,d)=>a==null||b==null?'未测':a===b?'持平':a===0?'+'+b.toFixed(d):(b>a?'+':'−')+Math.abs(100*(b-a)/a).toFixed(1)+'%';
+document.title='RTL Arena · '+r.a.name+' vs '+r.b.name;
+$('meta').textContent='B 相对 A 的变化　·　'+new Date(r.date).toLocaleString('zh-CN');
+$('message').textContent=location.protocol==='file:'?'已保存的离线快照':'仅在本机提供本次结果。离开前可保存离线报告。';
+for(const [i,v] of ab.entries()){
+ const key=i?'B':'A',tile=E('section',undefined,'file'),info=E('div');
+ info.append(E('h2',v.name),E('p',v.top+'　·　'+(v.seq?'含时序单元':'组合逻辑')+'　·　'+(v.dirty?'未保存的编辑内容':'文件快照')+'　·　'+v.hash.slice(0,10)));
+ tile.append(E('b',key,'tag'+(i?' second':'')),info);$('versions').append(tile);
+ const box=E('section',undefined,'wrap');
+ box.append(E('h2',key+'　'+(v.seq?'最慢组合段':'最慢组合路径')+'　'+display(v.delay,2)+(v.delay===null?'':' ps')));
+ if(v.ends.length)box.append(E('p',v.ends.join(' → ').replaceAll('\\','')));
+ const chain=E('div',undefined,'chain');
+ for(const line of v.path){
+  const t=line.match(/\s(pi|[a-zA-Z0-9]+_X\d+)\s+A\s*=/);
+  if(t){if(chain.childNodes.length)chain.append(E('span','→'));chain.append(E('b',t[1]==='pi'?'输入':t[1]))}
+ }
+ box.append(chain);
+ if(v.delay==null)box.append(E('p',v.delayReason));
+ if(v.path.length){const d=E('details');d.append(E('summary','ABC 路径原文'),E('pre',v.path.join('\n')));box.append(d)}
+ $('paths').append(box);
+ const el=E('div');el.append(E('h3',key+' · '+v.top+'　RTL 与网表 '+state(v.mappedCheck.state)),E('pre',v.ports.map(([n,t,w,o,u])=>t.padEnd(7)+' '+n+'  ['+(u?o:o+w-1)+':'+(u?o+w-1:o)+']').join('\n')));
+ if(v.mappedCheck.reason||v.mappedCheck.example)el.append(E('pre',v.mappedCheck.reason||v.mappedCheck.example));
+ $('proof').append(el);
+ const f=E('div');f.append(E('h3',key+'　'+v.name),E('p','RTL SHA-256　'+v.hash),E('p','网表 SHA-256　'+v.mappedHash));
+ const g=E('div',undefined,'actions');g.append(action('下载网表',key+'-mapped.v',v.net),action('下载日志',key+'-synthesis.log',v.log),action('下载脚本',key+'-run.ys',v.script+'\n'),action('下载约束',key+'-io.constr',v.constr));f.append(g,E('pre',v.log));$('logs').append(f);
+}
+$('logs').prepend(E('p','Liberty SHA-256　'+r.libraryHash));
+const eq=r.equivalence;
+$('proof').prepend(E('h3','A 与 B 的二态组合逻辑检查 · '+state(eq.state)),E('pre',eq.example||eq.reason||eq.tail||'无数据'));
+const title=r.verified?'二态等价检查通过 · 两版映射网表均已复核':eq.state==='fail'?'A 与 B 功能不同，不能直接替换':!r.compatible?'接口不同，暂不能直接对比功能':r.sequential?'含时序逻辑，仅比较面积和组合段估算':'等价证据不足，暂不能确认可替换';
+$('summary').append(E('h2',title));
+if(!r.verified){$('summary').classList.add('warn');$('sat').open=true}
+const note=r.verified?'A 与 B 的 RTL 在二态组合模型下等价，且各自的门级网表与 RTL 等价。证明不覆盖 X/Z 传播。':eq.state==='fail'?'请展开功能检查查看输入反例。下方数字仅用于排查，两版实现的功能尚未对齐。':r.sequential?'未执行时序等价。ABC 组合段不含寄存器时钟到输出、建立保持时间及实际时钟约束。':'请核对端口、映射日志和验证范围。以下数值不能作为等价替换结论。';
+if(r.verified&&r.a.delay!=null&&r.b.delay!=null){
+ const aa=r.b.area-r.a.area,dd=r.b.delay-r.a.delay;
+ const dir=(v,more,less)=>v>0?more:v<0?less:'持平';
+ const text='B 相对 A，面积'+dir(aa,'增加 ','减少 ')+(aa?Math.abs(aa).toFixed(3):'')+'，组合延迟估计'+dir(dd,'增加 ','减少 ')+(dd?Math.abs(dd).toFixed(2)+' ps':'')+'。';
+ $('summary').append(E('p',text+(r.a.delay>0&&Math.abs(dd/r.a.delay)<0.05?'延迟差距小于 5%，建议在项目约束下复核。':'')));
+}
+$('summary').append(E('p',note));
+for(const [label,k,d,unit] of [['映射单元面积','area',3,'库单位'],[r.sequential?'组合段延迟估计':'组合延迟估计','delay',2,'ps'],['标准单元数量','count',0,'个']]){
+ const [a,b]=ab.map(v=>v[k]),sec=E('section',undefined,'metric');
+ sec.append(E('h3',label+' · '+unit),E('div',delta(a,b,d),'delta '+(!r.verified||a===b||a==null||b==null?'plain':b>a?'plus':'')));
+ for(const [i,v] of [a,b].entries()){
+  const el=E('div',undefined,'bar '+(i?'b':'a')),rail=E('span',undefined,'rail'),ink=E('i');
+  ink.style.width=(v==null?0:100*v/Math.max(a||0,b||0,1e-12))+'%';rail.append(ink);el.append(E('span',i?'B':'A'),rail,E('span',display(v,d)));sec.append(el);
+ }
+ sec.append(E('small',a==null||b==null?'没有足够的路径数据':'B − A　'+(b>a?'+':'')+(b-a).toFixed(d)+' '+unit));$('cards').append(sec);
+}
+for(const t of [r.engine,r.lib,'输入驱动 '+r.drive,'每个输出负载 '+r.load+' fF','无布线模型'])$('settings').append(E('span',t,'pill'));
+$('limits').textContent='相同的映射、缓冲及单元尺寸优化流程。电路以各自的默认参数展开。';
+const table=E('table'),head=E('tr');for(const t of ['型号','A','B','B − A'])head.append(E('th',t));table.append(head);
+for(const k of [...new Set(ab.flatMap(v=>Object.keys(v.hist)))].sort()){
+ const row=E('tr'),[a,b]=ab.map(v=>v.hist[k]||0);for(const t of [k,a,b,b-a])row.append(E('td',t));table.append(row);
+}
+$('hist').append(table);
+$('json').onclick=()=>save('RTL-Arena-AB.json',JSON.stringify(r,null,2),'application/json');
+$('html').onclick=()=>{
+ const doc=document.documentElement.cloneNode(true);
+ for(const id of ['versions','paths','proof','logs','cards','settings','hist','summary'])doc.querySelector('#'+id).replaceChildren();
+ save('RTL-Arena-AB.html','<!doctype html>\n'+doc.outerHTML,'text/html');
+};
+</script></body></html>

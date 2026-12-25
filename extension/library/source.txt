@@ -1,0 +1,1 @@
+https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/f18d8364c46bb0ae678444d3eb4195a6b0f81ba2/flow/platforms/nangate45/

@@ -1,0 +1,109 @@
+{
+  "name": "rtl-arena-compare",
+  "displayName": "RTL Arena · 两版 RTL 对比",
+  "version": "1.1.0",
+  "description": "离线对比两份 RTL 的映射面积和组合延迟估计。内置 Yosys、ABC 与 Nangate45，支持组合二态等价检查。",
+  "publisher": "rtl-arena-local",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.cjs",
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "rtlArena.compare",
+        "title": "RTL Arena: 对比两个 RTL 版本",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "rtlArena.sample",
+        "title": "RTL Arena: 运行 8×32 示例对比"
+      },
+      {
+        "command": "rtlArena.library",
+        "title": "RTL Arena: 选择本地 Nangate45 库"
+      },
+      {
+        "command": "rtlArena.again",
+        "title": "RTL Arena: 用最新内容重新对比上一次的两个文件",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "rtlArena.openExample",
+        "title": "RTL Arena: 分栏打开示例代码"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "rtlArena.compare",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.(sv|v)$/i",
+          "group": "navigation@1"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "rtlArena.compare",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.(sv|v)$/i",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "RTL Arena",
+      "properties": {
+        "rtlArena.loadFf": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0.01,
+          "maximum": 1000,
+          "description": "ABC 估算时的单个输出负载，单位 fF，最多 3 位小数。"
+        },
+        "rtlArena.drive": {
+          "type": "string",
+          "enum": [
+            "INV_X1",
+            "INV_X2",
+            "BUF_X1",
+            "BUF_X2",
+            "BUF_X4"
+          ],
+          "default": "INV_X1",
+          "description": "输入端的驱动单元。"
+        },
+        "rtlArena.timeoutSeconds": {
+          "type": "integer",
+          "default": 120,
+          "minimum": 10,
+          "maximum": 600,
+          "description": "两版综合及证明的合计超时秒数。"
+        },
+        "rtlArena.libraryPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "选填。指定受支持的 Nangate45 TT 文件。留空即使用内置库或已选的本机库。"
+        },
+        "rtlArena.openBrowser": {
+          "type": "boolean",
+          "default": true,
+          "description": "完成后打开系统浏览器。关闭后在 RTL Arena 输出面板中显示本机链接。"
+        }
+      }
+    }
+  }
+}

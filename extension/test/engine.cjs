@@ -1,0 +1,23 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const run=require('../runner.cjs');
+const library=process.argv[2]||path.join(__dirname,'../library/NangateOpenCellLibrary_typical.lib');
+const sample=name=>({name,text:fs.readFileSync(path.join(__dirname,'..','samples',name),'utf8')});
+const pair=[sample('01-slice.sv'),sample('02-case.sv')];
+const one=(op,name='ex')=>({name:name+'.sv',text:'module '+name+'(input [3:0] x, input [3:0] z, output [3:0] y); assign y = '+op+'; endmodule'});
+const go=(files,load=5)=>run({files,library,load});
+(async()=>{
+ const report=await go(pair);
+ assert(report.verified);assert.equal(report.a.delay,241.27);assert.equal(report.b.area,267.596);
+ console.log('mux',report.a.delay,report.b.delay);
+ const heavy=await go(pair,20);assert(heavy.verified);assert.notEqual(report.a.delay,heavy.a.delay);console.log('20 fF',heavy.a.delay,heavy.b.delay);
+ const diff=await go([one('x+z'),one('x-z','other')]);
+ console.log('counterexample',diff.equivalence.state,diff.equivalence.example);assert.equal(diff.equivalence.state,'fail');assert(!diff.verified);
+ const renamed=await go([one('x+z'),one('z+x','other')]);assert(renamed.verified);console.log('renamed top',renamed.b.top);
+ const mismatch=await go([one('x+z'),{name:'wide.v',text:one('x+z').text.replaceAll('[3:0]','[7:0]')}]);assert.equal(mismatch.compatible,false);assert(!mismatch.verified);console.log('port mismatch ok');
+ const wire=await go([one('x'),one('x','wiremod')]);assert.equal(wire.a.delay,null);assert.equal(wire.a.area,0);console.log('wire ok',wire.verified);
+ const seq={name:'reg.sv',text:'module pipe(input clk,input[7:0] a,b,output reg[7:0] q);always @(posedge clk) q<=a+b; endmodule'};
+ const rr=await go([seq,seq]);assert(rr.sequential&&!rr.verified);console.log('sequential',rr.a.count,rr.a.delay,rr.a.area);
+ await assert.rejects(go([{name:'bad.v',text:'module bad(input y); invalid ! endmodule'},pair[1]]),/ERROR|syntax/);
+ await assert.rejects(go(pair,0),/负载/);
+ console.log('all engine checks passed');
+})().catch(e=>{console.error(e);process.exitCode=1});
